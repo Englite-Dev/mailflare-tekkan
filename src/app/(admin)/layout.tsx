@@ -29,6 +29,7 @@ const primaryOnlyPrefixes = [
   "/audit-logs",
   "/general",
   "/ai-usage",
+  "/inbox-viewer",
 ];
 
 export default function DashboardLayout({

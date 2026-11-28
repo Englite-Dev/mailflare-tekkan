@@ -12,6 +12,7 @@ import {
   Webhook,
   KeyRound,
   Bot,
+  Eye,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "./language-provider";
@@ -47,6 +48,7 @@ const sections: { id?: string; labelKey?: TranslationKey; links: AdminNavLink[] 
       { href: "/mailboxes", labelKey: "admin.nav.mailboxes", icon: Mail },
       { href: "/domains", labelKey: "admin.nav.domains", icon: Globe2, permission: "domains" },
       { href: "/routing", labelKey: "admin.nav.routing", icon: Route },
+      { href: "/inbox-viewer", labelKey: "admin.nav.inboxViewer", icon: Eye, permission: "primary" },
       { href: "/webhooks", labelKey: "admin.nav.webhooks", icon: Webhook, permission: "primary" },
     ],
   },
