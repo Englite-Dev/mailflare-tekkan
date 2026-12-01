@@ -152,6 +152,10 @@ export const createAccountSchema = z.object({
 	),
 });
 
+export const convertMailboxToAccountSchema = z.object({
+	password: z.string().min(8).max(128),
+});
+
 export const createMailboxAliasSchema = z.object({
 	domainId: z.string().min(1),
 	localPart: z.string().trim().min(1).max(64).regex(/^[a-zA-Z0-9._%+-]+$/)

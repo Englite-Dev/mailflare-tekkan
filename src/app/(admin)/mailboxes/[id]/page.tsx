@@ -22,6 +22,7 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   createMailboxAlias,
+  convertMailboxToAccount,
   convertToSharedInbox,
   deleteMailbox,
   deleteMailboxAlias,
@@ -46,6 +47,7 @@ export default function MailboxSettingsPage() {
   const [selectedUserId, setSelectedUserId] = useState("");
   const [aliasLocalPart, setAliasLocalPart] = useState("");
   const [aliasDomainId, setAliasDomainId] = useState("");
+  const [accountPassword, setAccountPassword] = useState("");
 
   const mailbox = useQuery({
     queryKey: ["mailbox", mailboxId],
@@ -120,6 +122,14 @@ export default function MailboxSettingsPage() {
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["mailbox", mailboxId] });
       await qc.invalidateQueries({ queryKey: ["mailboxes"] });
+    },
+  });
+
+  const convertToAccount = useMutation({
+    mutationFn: () => convertMailboxToAccount(mailboxId, accountPassword),
+    onSuccess: async (accountId) => {
+      await qc.invalidateQueries({ queryKey: ["mailboxes"] });
+      router.push(`/accounts/${accountId}`);
     },
   });
 
@@ -238,6 +248,43 @@ export default function MailboxSettingsPage() {
               <p className="mt-3 text-sm text-red-600">
                 {convertToShared.error instanceof Error ? convertToShared.error.message : t("mailbox.convertToSharedFailed")}
               </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {mailbox.data && !mailbox.data.isPrimary && mailbox.data.userId === currentUser?.id && currentUser.role === "admin" && (
+        <Card className="rounded-3xl border-0 bg-white p-6">
+          <CardHeader className="py-0">
+            <CardTitle>{t("mailbox.convertToAccount")}</CardTitle>
+            <CardDescription>{t("mailbox.convertToAccountDescription")}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3 pt-5">
+            <div className="space-y-2">
+              <Label htmlFor="accountPassword">{t("mailbox.convertToAccountPassword")}</Label>
+              <Input
+                id="accountPassword"
+                type="password"
+                autoComplete="new-password"
+                value={accountPassword}
+                onChange={(event) => setAccountPassword(event.target.value)}
+                disabled={convertToAccount.isPending}
+              />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={accountPassword.length < 8 || convertToAccount.isPending}
+              onClick={() => {
+                if (!window.confirm(t("mailbox.convertToAccountConfirm", { address }))) return;
+                convertToAccount.mutate();
+              }}
+            >
+              <UserPlus className="h-4 w-4" />
+              {convertToAccount.isPending ? t("mailbox.convertingToAccount") : t("mailbox.convertToAccount")}
+            </Button>
+            {convertToAccount.isError && (
+              <p className="text-sm text-red-600">{convertToAccount.error.message}</p>
             )}
           </CardContent>
         </Card>

@@ -1,6 +1,6 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 import type { getDb } from "@/db";
-import { mailboxes } from "@/db/schema";
+import { mailboxes, users } from "@/db/schema";
 
 type Db = ReturnType<typeof getDb>;
 
@@ -8,7 +8,9 @@ export async function getSharedMailboxForAdmin(db: Db, mailboxId: string, adminU
 	const [mailbox] = await db
 		.select({ id: mailboxes.id })
 		.from(mailboxes)
-		.where(and(eq(mailboxes.id, mailboxId), eq(mailboxes.userId, adminUserId), eq(mailboxes.type, "shared")))
+		.innerJoin(users, eq(mailboxes.userId, users.id))
+		// Also a shared inbox that was converted into an account this admin created.
+		.where(and(eq(mailboxes.id, mailboxId), or(eq(mailboxes.userId, adminUserId), eq(users.createdByUserId, adminUserId)), eq(mailboxes.type, "shared")))
 		.limit(1);
 	return mailbox ?? null;
 }

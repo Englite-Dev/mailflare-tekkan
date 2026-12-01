@@ -44,6 +44,19 @@ export async function convertToSharedInbox(id: string): Promise<void> {
 	clearMailboxesCache();
 }
 
+export async function convertMailboxToAccount(id: string, password: string): Promise<string> {
+	const res = await authFetch(`/api/mailboxes/${id}/convert-to-account`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ password }),
+	});
+	const json = (await res.json()) as { accountId?: string; error?: string };
+	if (!res.ok || !json.accountId) throw new Error(json.error ?? "Failed to convert mailbox to an account");
+
+	clearMailboxesCache();
+	return json.accountId;
+}
+
 export async function fetchSharedInboxAccess(id: string): Promise<SharedInboxAccessResponse> {
 	const res = await authFetch(`/api/mailboxes/${id}/access`);
 	const json = (await res.json()) as SharedInboxAccessResponse;
